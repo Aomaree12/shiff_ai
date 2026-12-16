@@ -222,6 +222,34 @@ main{flex:1;min-height:0;position:relative}
 #pg.formmode .swrap{padding:0;overflow:visible}
 #pg.formmode .paper{display:block;background:none;box-shadow:none;padding:0;border-radius:0}
 
+/* ---------- OT ---------- */
+.otwrap{padding:16px;max-width:1240px}
+.otcal{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 0 rgba(201,162,39,.15),0 8px 22px rgba(8,20,48,.06)}
+.otcal .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.otcal .wh{padding:8px 0;text-align:center;font:600 12.5px "Prompt";color:#64748b;background:#fbf6e6;border-bottom:1px solid var(--line)}
+.otcal .wh.sat{color:#4f46e5}.otcal .wh.sun{color:#e11d48}
+.otcal .cell{min-height:108px;border-right:1px solid #f0e8d2;border-bottom:1px solid #f0e8d2;padding:5px;cursor:pointer;overflow:hidden;transition:background .15s}
+.otcal .cell:hover{background:#fffaf0}
+.otcal .cell.blank{background:#fafafa;cursor:default}
+.otcal .cell.we{background:#fbfaf7}.otcal .cell.hol{background:#fff5f3}
+.otcal .cell.today{box-shadow:inset 0 0 0 2px #0d9488;background:#f0fdfa}
+.otcal .dn{display:block;font:600 12.5px "Prompt";color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.otcal .dn.r{color:#e11d48}.otcal .dn.b{color:#4f46e5}.otcal .dn small{font:400 10px "Sarabun"}
+.ev{display:block;font-size:11.5px;padding:3px 6px;border-radius:7px;margin-top:3px;line-height:1.3;border-left:3px solid;text-align:left}
+.ev i{font-style:normal;font-size:10.5px;opacity:.8}.ev small{font-size:10.5px;color:#475569}
+.ev.p0{background:#fdf2f8;color:#9d174d;border-color:#f472b6}.ev.p1{background:#eff6ff;color:#1d4ed8;border-color:#60a5fa}
+.ev.p2{background:#ecfdf5;color:#047857;border-color:#34d399}.ev.p3{background:#fffbeb;color:#b45309;border-color:#fbbf24}
+.ev.p4{background:#f5f3ff;color:#6d28d9;border-color:#a78bfa}.ev.p5{background:#f0fdfa;color:#0f766e;border-color:#2dd4bf}
+.otsum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.otsum .ev{display:inline-block;font-size:13px;padding:6px 10px;margin:0}
+.otitem{padding:12px;border-radius:14px;margin-bottom:10px;border:1px solid #e5e7eb;border-left:4px solid}
+.otitem.p0{background:#fdf2f8;border-left-color:#f472b6}.otitem.p1{background:#eff6ff;border-left-color:#60a5fa}.otitem.p2{background:#ecfdf5;border-left-color:#34d399}
+.otitem.p3{background:#fffbeb;border-left-color:#fbbf24}.otitem.p4{background:#f5f3ff;border-left-color:#a78bfa}.otitem.p5{background:#f0fdfa;border-left-color:#2dd4bf}
+.otgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;background:rgba(255,255,255,.7);border-radius:10px;padding:8px;font-size:12.5px;color:#64748b}
+.otgrid b{display:block;color:#1e293b;font-size:14px}
+.otcalc{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:#f0fdfa;border:1px solid #99f6e4}
+.otcalc small{display:block;font-size:12px;color:#0f766e}.otcalc b{font:700 20px "Prompt";color:#134e4a}
+@media (max-width:640px){ .otcal .cell{min-height:78px;padding:3px} .ev{font-size:10px;padding:2px 3px} .ev small{display:none} .otwrap{padding:8px} }
+
 /* ---------- ประวัติย้อนหลัง ---------- */
 .hist{margin:6px 16px 40px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 0 rgba(201,162,39,.15),0 8px 22px rgba(8,20,48,.06);overflow:hidden}
 .hist:empty{display:none}
@@ -453,6 +481,27 @@ main{flex:1;min-height:0;position:relative}
   <div class="mfoot"><button class="btn red" id="aClear">ล้างเวร On Call</button><span style="flex:1"></span><button class="btn" data-close>ปิด</button><button class="btn gold" id="aRun">จัดเวร</button></div>
 </div></div>
 
+<div class="modal" id="mOtDay"><div class="mbox" style="width:min(460px,100%)">
+  <div class="mhead"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><h3>รายการเบิก OT</h3><button class="x" data-close aria-label="ปิด"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mbody" id="otDayBody"></div>
+  <div class="mfoot"><button class="btn" data-close>ปิด</button><button class="btn gold" id="otDayAdd">＋ ลง OT วันนี้</button></div>
+</div></div>
+
+<div class="modal" id="mOtForm"><div class="mbox" style="width:min(520px,100%)">
+  <div class="mhead"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><h3 id="otfTitle">ลงบันทึกเบิก OT</h3><button class="x" data-close aria-label="ปิด"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mbody">
+    <div class="fld"><label for="otfDate">วันที่</label><input class="inp" type="date" id="otfDate"></div>
+    <div class="fld"><label for="otfName">พยาบาลผู้เบิก</label><select class="inp" id="otfName"></select></div>
+    <div class="fld"><label for="otfCode">เวร</label><select class="inp" id="otfCode"><option>HDD5</option><option>HDE5</option><option>HDN5</option></select></div>
+    <div class="row"><div class="fld" style="flex:1"><label for="otfIn">เวลามา</label><input class="inp" type="time" id="otfIn"></div>
+      <div class="fld" style="flex:1"><label for="otfOut">เวลากลับ</label><input class="inp" type="time" id="otfOut"></div></div>
+    <div class="otcalc"><div><small>รวมเวลาปฏิบัติงาน</small><b id="otfHrs">0.00 ชม.</b></div><div style="text-align:right"><small>รวมเงินเบิกได้ · <span id="otfRate"></span></small><b id="otfMoney" style="color:#be123c">฿0.00</b></div></div>
+    <div class="fld" style="margin-top:12px"><label for="otfF1">ไฟล์เอกสารเคสที่ 1 (ถ้ามี)</label><input class="inp" type="file" id="otfF1" style="padding-top:8px"><div class="hint" id="otfH1"></div></div>
+    <div class="fld"><label for="otfF2">ไฟล์เอกสารเคสที่ 2 (ถ้ามี)</label><input class="inp" type="file" id="otfF2" style="padding-top:8px"><div class="hint" id="otfH2"></div></div>
+  </div>
+  <div class="mfoot"><button class="btn" data-close>ยกเลิก</button><button class="btn navy" id="otfSave">บันทึกข้อมูล</button></div>
+</div></div>
+
 <div class="modal" id="mConfirm"><div class="mbox" style="width:min(480px,100%)">
   <div class="mhead"><h3 id="cfH">ยืนยัน</h3></div>
   <div class="mbody"><div id="cfT" style="white-space:pre-line;line-height:1.65"></div></div>
@@ -520,11 +569,13 @@ var ICON = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',
   imp: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+  ot: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 var PAGES = [
   { id: 'roster:' + G_N, t: 'ตารางเวรขอขึ้นพยาบาล', ic: 'grid', grp: 'ตารางเวร' },
   { id: 'roster:' + G_A, t: 'ตารางเวรขอขึ้นผู้ช่วยเหลือ', ic: 'people', grp: 'ตารางเวร' },
+  { id: 'ot', t: 'OT (บันทึกเบิก OT)', ic: 'ot', grp: 'เอกสารเบิกค่าตอบแทน', sub: 'ลง/แก้ OT' },
   { id: 'main', t: 'เวรหลัก', ic: 'cal', grp: 'เอกสารเบิกค่าตอบแทน', sub: 'A4 แนวนอน' },
   { id: 'pts', t: 'พตส', ic: 'coins', grp: 'เอกสารเบิกค่าตอบแทน', sub: 'แตะแก้ได้' },
   { id: 'sign', t: 'เซนต์ชื่อ', ic: 'pen', grp: 'เอกสารเบิกค่าตอบแทน', sub: 'A4 แนวนอน' },
@@ -2183,6 +2234,158 @@ function coverEdit(td) {
   });
 }
 
+/* =================== OT (บันทึกเบิก OT · ใช้ชีต OT ของไฟล์เบิกโอทีร่วมกับเว็บแอปเดิม) =================== */
+var OT_COL = ['p0', 'p1', 'p2', 'p3', 'p4', 'p5'];
+var OTF = { edit: null };
+function otRate(name) {
+  var s = S.byNorm[normName(name)], g = s ? s.g : G_N;
+  return num(S.set[g === G_A ? 'อัตรา_OT_ผู้ช่วยเหลือ' : 'อัตรา_OT_พยาบาล']) || (g === G_A ? 43.75 : 81.25);
+}
+function otColor(name) {
+  var names = otNames(), i = names.indexOf(cleanName(name));
+  return OT_COL[(i < 0 ? 0 : i) % OT_COL.length];
+}
+/** รายชื่อผู้เบิก: เจ้าหน้าที่ที่ใช้งาน + ชื่อที่เคยมีในชีต OT */
+function otNames() {
+  var out = [];
+  S.staff.filter(function (s) { return s.on !== false; }).forEach(function (s) { var n = cleanName(s.name); if (out.indexOf(n) < 0) out.push(n); });
+  Object.keys(S.years).forEach(function (y) { (S.years[y].ot || []).forEach(function (o) { var n = cleanName(o.name); if (n && out.indexOf(n) < 0) out.push(n); }); });
+  return out;
+}
+function hm(t) { var m = /^(\d{1,2})[.:](\d{2})/.exec(String(t || '')); return m ? pad2(+m[1]) + ':' + m[2] : ''; }
+function otCalc(tin, tout, name) {
+  if (!tin || !tout) return { h: 0, m: 0 };
+  var a = tin.split(':').map(Number), b = tout.split(':').map(Number);
+  var mins = (b[0] * 60 + b[1]) - (a[0] * 60 + a[1]);
+  if (mins <= 0) mins += 1440;
+  var h = Math.round(mins / 60 * 100) / 100;
+  return { h: h, m: Math.round(h * otRate(name) * 100) / 100 };
+}
+function otTb() {
+  return '<div class="ttl"><h2>OT · บันทึกเบิก OT</h2><small>บันทึกลงชีต OT ของไฟล์เบิกโอที แล้วเวรหลัก รับเงิน เซนต์ชื่อ 3 ช่อง ลงเวลา ดึงไปให้ทันที · ' + esc(ymLabel(S.ym)) + '</small></div>' +
+    '<div class="tgroup"><button class="btn gold" id="otNew">' + svg('plus') + '<span class="t">ลง OT</span></button>' + otBtn() +
+    '<button class="btn sq" id="bReload" title="ดึงข้อมูลล่าสุด">' + svg('refresh') + '</button></div>';
+}
+function otBindTb() { $('#otNew').onclick = function () { otOpenForm(null, null); }; }
+function otRender() {
+  var ym = S.ym, MI = monthInfo(ym), list = otOf(ym), today = S.boot.today || '';
+  var byDay = {};
+  list.forEach(function (o, i) { (byDay[o.d] = byDay[o.d] || []).push(i); });
+  var h = '<div class="otwrap">' + (otErr(ym) ? '<div class="warncard">อ่านไฟล์เบิกโอทีไม่ได้: ' + esc(otErr(ym)) + '</div>' : '');
+  h += '<div class="otcal"><div class="wk">' + ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'].map(function (x, i) {
+    return '<div class="wh' + (i === 5 ? ' sat' : i === 6 ? ' sun' : '') + '">' + x + '</div>';
+  }).join('') + '</div><div class="wk">';
+  var first = new Date(MI.y, MI.m, 1).getDay(), off = first === 0 ? 6 : first - 1;
+  for (var b = 0; b < off; b++) h += '<div class="cell blank"></div>';
+  for (var i = 0; i < MI.nd; i++) {
+    var dd = MI.days[i], evs = byDay[dd.d] || [];
+    h += '<div class="cell' + (dd.we ? ' we' : '') + (dd.H ? ' hol' : '') + (dd.ymd === today ? ' today' : '') + '" data-otday="' + dd.d + '" title="' + escA(dd.H ? dd.hn : '') + '">' +
+      '<span class="dn' + (dd.dow === 0 || dd.H ? ' r' : dd.dow === 6 ? ' b' : '') + '">' + dd.d + (dd.H ? ' <small>' + esc(dd.hn) + '</small>' : '') + '</span>';
+    evs.forEach(function (k) {
+      var o = list[k];
+      h += '<span class="ev ' + otColor(o.name) + '"><b>' + esc(cleanName(o.name).split(' ')[0]) + '</b> <i>' + esc(o.code) + '</i><br>' +
+        '<small>' + esc(o.tin) + '–' + esc(o.tout) + ' · ' + fmtN(o.hrs) + ' ชม. · ฿' + money(o.money) + '</small></span>';
+    });
+    h += '</div>';
+  }
+  h += '</div></div>';
+  // ตารางรายการของเดือน (แบบชีต OT)
+  var tot = {}, order = [];
+  list.forEach(function (o) {
+    var n = cleanName(o.name);
+    if (!tot[n]) { tot[n] = { n: 0, h: 0, m: 0 }; order.push(n); }
+    tot[n].n++; tot[n].h += o.hrs || 0; tot[n].m += o.money || 0;
+  });
+  h += '<div class="card" style="margin-top:14px"><h3>รายการเบิก OT ' + esc(ymLabel(ym)) + ' (' + list.length + ' รายการ)</h3>';
+  if (order.length) h += '<div class="otsum">' + order.map(function (n) { var t = tot[n]; return '<span class="ev ' + otColor(n) + '"><b>' + esc(n) + '</b> · ' + t.n + ' เวร · ' + fmtN(t.h) + ' ชม. · ฿' + money(t.m) + '</span>'; }).join('') + '</div>';
+  h += '<div style="overflow-x:auto"><table class="htbl" style="min-width:860px"><tr><th>วันที่</th><th>เวร</th><th>รายชื่อ</th><th>เวลามา</th><th>เวลากลับ</th><th>รวมเวลา</th><th>รวมเงิน</th><th>ไฟล์แนบ</th><th></th></tr>';
+  if (!list.length) h += '<tr><td colspan="9" class="z" style="padding:18px">ยังไม่มีรายการเบิก OT ในเดือนนี้ · กด "ลง OT" หรือแตะวันที่ในปฏิทิน</td></tr>';
+  list.forEach(function (o, k) {
+    h += '<tr><td class="l">' + o.d + ' ' + MON_TH[MI.m] + ' ' + (MI.y + 543) + '</td><td><b>' + esc(o.code) + '</b></td><td class="l">' + esc(o.name) + (o.sid ? '' : ' <span class="badge w" title="ชื่อไม่ตรงกับรายชื่อเจ้าหน้าที่">ไม่พบในรายชื่อ</span>') +
+      '</td><td>' + esc(o.tin) + '</td><td>' + esc(o.tout) + '</td><td>' + fmtN(o.hrs) + '</td><td>' + money(o.money) + '</td><td>' +
+      (o.f1 ? '<a href="' + escA(o.f1) + '" target="_blank" rel="noopener">ไฟล์ 1</a> ' : '') + (o.f2 ? '<a href="' + escA(o.f2) + '" target="_blank" rel="noopener">ไฟล์ 2</a>' : '') + (!o.f1 && !o.f2 ? '<span class="z">-</span>' : '') +
+      '</td><td><button class="btn" data-otedit="' + k + '">' + svg('pen') + 'แก้ไข</button></td></tr>';
+  });
+  h += '</table></div></div></div>';
+  $('#paper').innerHTML = h;
+}
+function otDay(d) {
+  var ym = S.ym, MI = monthInfo(ym), list = otOf(ym), dd = MI.days[d - 1];
+  var evs = list.map(function (o, k) { return { o: o, k: k }; }).filter(function (x) { return x.o.d === d; });
+  var h = '<div class="hsec" style="text-align:center;font-size:17px">' + (dd ? DAY_TH[dd.dow] + ' ' : '') + d + ' ' + MON_TH[MI.m] + ' ' + (MI.y + 543) + (dd && dd.H ? '<br><small style="color:#b42318">' + esc(dd.hn) + '</small>' : '') + '</div>';
+  if (!evs.length) h += '<div class="hint" style="text-align:center;padding:10px">ไม่มีข้อมูลเบิก OT ในวันนี้</div>';
+  evs.forEach(function (x) {
+    var o = x.o;
+    h += '<div class="otitem ' + otColor(o.name) + '"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">' + esc(o.name) + '</b><button class="btn" data-otedit="' + x.k + '">' + svg('pen') + 'แก้ไข</button></div>' +
+      '<div class="otgrid"><span>เวร<b>' + esc(o.code) + '</b></span><span>เวลา<b>' + esc(o.tin) + ' – ' + esc(o.tout) + ' น.</b></span><span>รวมเวลา<b>' + fmtN(o.hrs) + ' ชม.</b></span><span>รวมเงิน<b>฿' + money(o.money) + '</b></span></div>' +
+      '<div style="display:flex;gap:6px;margin-top:6px">' + (o.f1 ? '<a class="btn" href="' + escA(o.f1) + '" target="_blank" rel="noopener">' + svg('doc') + 'ไฟล์ 1</a>' : '') + (o.f2 ? '<a class="btn" href="' + escA(o.f2) + '" target="_blank" rel="noopener">' + svg('doc') + 'ไฟล์ 2</a>' : '') + '</div></div>';
+  });
+  $('#otDayBody').innerHTML = h;
+  $('#otDayAdd').onclick = function () { hideModal('#mOtDay'); otOpenForm(null, d); };
+  showModal('#mOtDay');
+}
+function otOpenForm(k, day) {
+  var ym = S.ym, o = k == null ? null : otOf(ym)[k];
+  OTF.edit = o;
+  $('#otfTitle').textContent = o ? 'แก้ไขข้อมูล OT' : 'ลงบันทึกเบิก OT (ใหม่)';
+  $('#otfName').innerHTML = otNames().map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + (o && otNames().indexOf(cleanName(o.name)) < 0 ? '<option>' + esc(cleanName(o.name)) + '</option>' : '');
+  $('#otfDate').value = ym + '-' + pad2(o ? o.d : (day || 1));
+  $('#otfName').value = o ? cleanName(o.name) : (otNames()[0] || '');
+  $('#otfCode').value = o ? o.code : 'HDD5';
+  $('#otfIn').value = o ? hm(o.tin) : '';
+  $('#otfOut').value = o ? hm(o.tout) : '';
+  $('#otfF1').value = ''; $('#otfF2').value = '';
+  $('#otfH1').innerHTML = o && o.f1 ? '✓ มีไฟล์เดิมแล้ว <a href="' + escA(o.f1) + '" target="_blank" rel="noopener">เปิดดู</a> · เลือกไฟล์ใหม่เพื่อแทนที่' : '';
+  $('#otfH2').innerHTML = o && o.f2 ? '✓ มีไฟล์เดิมแล้ว <a href="' + escA(o.f2) + '" target="_blank" rel="noopener">เปิดดู</a> · เลือกไฟล์ใหม่เพื่อแทนที่' : '';
+  otCalcShow();
+  hideModal('#mOtDay');
+  showModal('#mOtForm');
+}
+function otCalcShow() {
+  var c = otCalc($('#otfIn').value, $('#otfOut').value, $('#otfName').value);
+  $('#otfHrs').textContent = c.h.toFixed(2) + ' ชม.';
+  $('#otfMoney').textContent = '฿' + money(c.m);
+  $('#otfRate').textContent = 'อัตรา ' + otRate($('#otfName').value) + ' บาท/ชม.';
+}
+function readFileB64(inp) {
+  var f = inp.files && inp.files[0];
+  if (!f) return Promise.resolve(null);
+  if (f.size > 10 * 1024 * 1024) return Promise.reject(new Error('ไฟล์ ' + f.name + ' ใหญ่เกิน 10 MB'));
+  return new Promise(function (res, rej) {
+    var fr = new FileReader();
+    fr.onload = function () { res({ name: f.name, type: f.type || 'application/octet-stream', b64: String(fr.result).split(',')[1] }); };
+    fr.onerror = function () { rej(new Error('อ่านไฟล์ไม่ได้')); };
+    fr.readAsDataURL(f);
+  });
+}
+function otSave() {
+  var o = OTF.edit, ymd = $('#otfDate').value, name = $('#otfName').value, tin = $('#otfIn').value, tout = $('#otfOut').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) { toast('เลือกวันที่ก่อน', 'err'); return; }
+  if (!name) { toast('เลือกชื่อผู้เบิกก่อน', 'err'); return; }
+  if (!tin || !tout) { toast('ใส่เวลามาและเวลากลับให้ครบ', 'err'); return; }
+  busy(true, 'กำลังบันทึก OT…');
+  Promise.all([readFileB64($('#otfF1')), readFileB64($('#otfF2'))]).then(function (fs) {
+    if (fs[0] || fs[1]) $('#busyT').textContent = 'กำลังอัปโหลดไฟล์แนบและบันทึก…';
+    return run('saveOt', {
+      row: o ? o.row : null, orig: o ? { ym: o.ym, d: o.d, name: o.name, code: o.code } : null,
+      ymd: ymd, code: $('#otfCode').value, name: name, tin: tin, tout: tout,
+      file1: o ? o.f1 : '', file2: o ? o.f2 : '', up1: fs[0], up2: fs[1]
+    });
+  }).then(function (Y) {
+    busy(false);
+    setYear(Y);
+    hideModal('#mOtForm');
+    var ym = ymd.slice(0, 7);
+    if (ym !== S.ym) setMonth(ym); else renderPage(true);
+    toast((o ? 'แก้ไข' : 'บันทึก') + ' OT ' + thDate(ymd) + ' แล้ว · เวรหลัก รับเงิน เซนต์ชื่อ อัปเดตตามแล้ว');
+  }).catch(function (e) { busy(false); toast('บันทึก OT ไม่สำเร็จ: ' + msg(e), 'err'); });
+}
+function bindOtOnce() {
+  ['#otfIn', '#otfOut', '#otfName'].forEach(function (s) { $(s).addEventListener('input', otCalcShow); $(s).addEventListener('change', otCalcShow); });
+  $('#otfSave').onclick = otSave;
+  $('#otDayBody').addEventListener('click', function (e) { var b = e.target.closest('[data-otedit]'); if (b) otOpenForm(+b.getAttribute('data-otedit')); });
+}
+
 /* =================== หน้าต่าง ๆ =================== */
 function docTb(title, sub, extra) {
   return '<div class="ttl"><h2>' + esc(title) + '</h2><small id="dMeta">' + esc(sub) + '</small></div><div class="tgroup">' + (extra || '') +
@@ -2216,6 +2419,7 @@ function docPage(id, title, sub, builder, orient, opt) {
 var P = {};
 P['roster:' + G_N] = { g: G_N, tb: function () { return rosterTb(G_N); }, bind: bindRosterTb, render: rosterRender, pdf: rPdf, zmax: 1.2, roster: true };
 P['roster:' + G_A] = { g: G_A, tb: function () { return rosterTb(G_A); }, bind: bindRosterTb, render: rosterRender, pdf: rPdf, zmax: 1.2, roster: true };
+P.ot = { form: true, tb: otTb, bind: otBindTb, render: otRender };
 P.main = docPage('main', 'เวรหลัก', 'A4 แนวนอน ขอบแคบ · แถวที่ 2 คือ OT จากไฟล์เบิกโอที', buildMain, 'landscape', { ot: true });
 P.pts = docPage('pts', 'พตส', 'แตะช่องไหนก็ได้ กล่องเล็กจะเด้งขึ้นให้พิมพ์ แล้วกดบันทึก', buildPts, 'landscape', { edit: true,
   legend: function () { return '<span class="lg"><span class="mark-ov"></span>&nbsp;ตัวเลขสีน้ำเงิน = กรอกเอง</span><span class="lg" style="color:#6b7386">ช่องอื่นคำนวณจากตารางเวร (T ราชการ · V พักร้อน · S ป่วย · P/PB กิจ · L คลอด) และวันหยุด</span>'; }
@@ -2383,7 +2587,7 @@ function buildHome() {
   html += '<div class="hero"><div class="kick">ON-CALL SCHEDULE · HEMODIALYSIS UNIT</div><h2>ระบบจัดเวรออนคอล หน่วยไตเทียม</h2>' +
     '<p>สถาบันบำราศนราดูร · ' + esc(ymLabel(ym)) + ' · ข้อมูลเก็บในฐานข้อมูล Google ชีต ดูย้อนหลังได้ทุกเดือน</p><div class="chips">' +
     '<button class="hchip gold" data-page="roster:' + G_N + '">' + svg('grid') + 'ตารางเวรขอขึ้นพยาบาล</button>' +
-    '<button class="hchip" data-page="main">' + svg('cal') + 'เวรหลัก</button><button class="hchip" data-page="pts">' + svg('coins') + 'พตส</button>' +
+    '<button class="hchip" data-page="ot">' + svg('ot') + 'ลง OT</button><button class="hchip" data-page="main">' + svg('cal') + 'เวรหลัก</button><button class="hchip" data-page="pts">' + svg('coins') + 'พตส</button>' +
     (b.db && b.db.url ? '<a class="hchip" href="' + escA(b.db.url) + '" target="_blank" rel="noopener">' + svg('sheet') + 'ฐานข้อมูล</a>' : '') + '</div></div>';
   if (b.error) html += '<div class="errcard"><b>เปิดฐานข้อมูลไม่ได้</b><br>' + esc(b.error) + '</div>';
   if ((!S.staff.length || !S.hol.length) && !b.error) {
@@ -2504,6 +2708,8 @@ var SET_FIELDS = [
   ['รหัสเพิ่มเติม', 'รหัสเวรเพิ่มในตัวเลือก คั่นด้วยจุลภาค เช่น vac, H'],
   ['ไฟล์เบิกโอที', 'ลิงก์หรือ ID ไฟล์ "เบิกโอที"'], ['ชีตเบิกโอที', 'ชื่อชีตในไฟล์เบิกโอที'],
   ['ไฟล์ปฏิทินออนคอล', 'ลิงก์หรือ ID ไฟล์ของเว็บ nurse.calendar'], ['ชีตปฏิทินออนคอล', 'ชื่อชีต (shiff)'],
+  ['อัตรา_OT_พยาบาล', 'ค่าตอบแทน OT ต่อชั่วโมง พยาบาล (บาท) เช่น 81.25'], ['อัตรา_OT_ผู้ช่วยเหลือ', 'ค่าตอบแทน OT ต่อชั่วโมง ผู้ช่วยเหลือ (บาท) เช่น 43.75'],
+  ['โฟลเดอร์ไฟล์แนบ OT', 'ลิงก์โฟลเดอร์ Drive เก็บไฟล์แนบเคส เว้นว่าง = โฟลเดอร์ "ไฟล์แนบเบิก OT"'],
   ['ไฟล์ระบบเดิม', 'ไฟล์ OTมกราคม 2570 สำหรับปุ่มนำเข้า'], ['โลโก้', 'ลิงก์รูปโลโก้ใน Drive เว้นว่าง = โลโก้ BIDI']
 ];
 function setRender() {
@@ -2564,6 +2770,21 @@ function histDef(id) {
         var f = function (k) { return p.isOv[k] ? '<b style="color:#0b3fa8">' + esc(v[k]) + '</b>' : esc(v[k]); };
         return [esc(fullName(p.s)), f('วันทำการ'), f('ไปราชการ'), f('ลาพักร้อน'), f('ลาป่วย'), f('ลากิจ'), f('ลาคลอด'), '<b>' + p.real + '</b>', fmtN(v['สิทธิ_บาท'], 0)];
       });
+    }
+  };
+  if (id === 'ot') return {
+    cols: ['ชื่อ', 'จำนวนเวร', 'HDD5', 'HDE5', 'HDN5', 'ชั่วโมงรวม', 'รวมเงิน (บาท)'],
+    rows: function (ym) {
+      var ot = otOf(ym);
+      if (!ot.length) return null;
+      var by = {}, order = [];
+      ot.forEach(function (o) {
+        var k = cleanName(o.name);
+        if (!by[k]) { by[k] = { n: 0, d: 0, e: 0, nn: 0, h: 0, m: 0 }; order.push(k); }
+        var x = by[k]; x.n++; x.h += o.hrs || 0; x.m += o.money || 0;
+        if (o.code === 'HDD5') x.d++; else if (o.code === 'HDE5') x.e++; else if (o.code === 'HDN5') x.nn++;
+      });
+      return order.map(function (k) { var x = by[k]; return [esc(k), x.n, x.d, x.e, x.nn, fmtN(x.h), money(x.m)]; });
     }
   };
   if (id === 'sign' || id === 'pay') return {
@@ -2667,6 +2888,10 @@ function bind() {
   });
   $('#paper').addEventListener('click', function (e) {
     if (e.target.closest('[data-import]')) { doImport(); return; }
+    var oe = e.target.closest('[data-otedit]');
+    if (oe && S.page === 'ot') { otOpenForm(+oe.getAttribute('data-otedit')); return; }
+    var od = e.target.closest('[data-otday]');
+    if (od && S.page === 'ot') { otDay(+od.getAttribute('data-otday')); return; }
     var b = e.target.closest('[data-hdel]');
     if (b && S.page === 'hol') delHol(b.getAttribute('data-hdel'));
   });
@@ -2701,6 +2926,7 @@ function bind() {
   var rt = 0;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(applyZoom, 120); });
   bindRosterOnce();
+  bindOtOnce();
 }
 
 /* =================== เริ่มต้น =================== */
