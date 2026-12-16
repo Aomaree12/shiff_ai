@@ -1798,7 +1798,7 @@ function ptsStaff(ym) {
   docStaff(ym).forEach(function (it) {
     var s = S.SM[it.id];
     if (!s) return;
-    if (num(s.pm) > 0 || ov[it.id]) { out.push({ id: it.id, g: it.g }); seen[it.id] = 1; }
+    if (it.g === G_N || num(s.pm) > 0 || ov[it.id]) { out.push({ id: it.id, g: it.g }); seen[it.id] = 1; }
   });
   Object.keys(ov).forEach(function (id) { if (!seen[id] && S.SM[id]) out.push({ id: id, g: groupOf(ym, id) }); });
   return out;
@@ -1831,7 +1831,8 @@ function buildPts(ym, print) {
     '<th class="sm">ลาพักร้อน</th><th class="sm">ลาป่วย</th><th class="sm">ลากิจ</th><th class="sm">ลาคลอด</th><th class="sm">=  (A - B)</th></tr>');
   list.forEach(function (it, n) {
     var p = ptsRow(ym, it);
-    var tr = '<tr data-brk="1" style="height:32px"><td>' + (n + 1) + '</td><td class="l">' + esc(fullName(p.s)) + '</td><td class="l sm">' + esc(p.s.posFull || p.s.pos || '') + '</td>';
+    var tr = '<tr data-brk="1" style="height:32px"><td>' + (n + 1) + '</td><td class="l' + (print ? '' : ' ed') + '"' + edA(print, 'data-pnm="' + escA(it.id) + '" title="แตะเพื่อใส่คำนำหน้า"') + '>' + esc(fullName(p.s)) +
+      '</td><td class="l sm' + (print ? '' : ' ed') + '"' + edA(print, 'data-ppos="' + escA(it.id) + '" title="แตะเพื่อแก้ตำแหน่ง"') + '>' + esc(p.s.posFull || p.s.pos || '') + '</td>';
     PTS_F.forEach(function (x) {
       var v = p.val[x.f], disp = x.f === 'สิทธิ_บาท' ? fmtN(v, 0) : esc(v);
       var cls = (p.isOv[x.f] && !print ? 'ov ' : '') + (print ? '' : 'ed');
@@ -1844,7 +1845,7 @@ function buildPts(ym, print) {
   h.push('</table>');
   h.push('<div class="sig" data-brk="1" style="margin:22px 0 4px ' + Math.round(W * 0.46) + 'px;width:420px"><div class="c">ลงชื่อ ....................................................... ผู้ตรวจสอบ</div>' +
     '<div class="c">(' + esc(headName()) + ')</div><div class="c">หัวหน้าตึก/หัวหน้างาน</div></div>');
-  if (!print && !list.length) h.push('<div class="hint" style="padding:8px">ยังไม่มีเจ้าหน้าที่ที่มีสิทธิ พ.ต.ส. — ใส่จำนวนเงินในหน้า เจ้าหน้าที่ (ช่อง พ.ต.ส. บาท)</div>');
+  if (!print && !list.length) h.push('<div class="warncard" style="margin-top:10px">ยังไม่มีรายชื่อพยาบาลในเดือนนี้ <button class="btn gold" data-import="1">นำเข้าข้อมูลจากไฟล์เดิม</button> หรือเพิ่มที่หน้า เจ้าหน้าที่</div>');
   h.push('</div>');
   return h.join('');
 }
@@ -2080,10 +2081,11 @@ function drawNPick() {
   }
   h += '<div class="nb">' + esc(c.label || 'ค่า') + (c.isOv ? ' <span class="badge w">กรอกเอง</span>' : c.auto != null ? ' <span class="badge ok">อัตโนมัติ</span>' : '') + '</div>';
   h += '<div class="pr"><input id="npIn" ' + (c.type === 'num' ? 'inputmode="decimal"' : '') + ' value="' + escA(c.value == null ? '' : c.value) + '" placeholder="' + escA(c.ph || '') + '" autocomplete="off"><button id="npOk">บันทึก</button></div>';
-  if (c.auto != null) h += '<div class="auto"><span>ค่าอัตโนมัติ: <b>' + esc(c.autoText || c.auto) + '</b></span><button class="btn" id="npAuto"' + (c.isOv ? '' : ' disabled') + '>ใช้ค่าอัตโนมัติ</button></div>';
+  if (c.check) h += '<label class="auto" style="justify-content:flex-start;cursor:pointer"><input type="checkbox" id="npChk"' + (c.check.on ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#081430"> ' + esc(c.check.label) + '</label>';
+  if (c.auto != null && !c.noAuto) h += '<div class="auto"><span>ค่าอัตโนมัติ: <b>' + esc(c.autoText || c.auto) + '</b></span><button class="btn" id="npAuto"' + (c.isOv ? '' : ' disabled') + '>ใช้ค่าอัตโนมัติ</button></div>';
   if (c.hint) h += '<div class="kh">' + c.hint + '</div>';
   $('#npBody').innerHTML = h;
-  $('#npOk').onclick = function () { var v = $('#npIn').value.trim(); var cf = NP.cfg; closeNPick(); cf.onSave(v); };
+  $('#npOk').onclick = function () { var v = $('#npIn').value.trim(), chk = $('#npChk') ? $('#npChk').checked : null; var cf = NP.cfg; closeNPick(); cf.onSave(v, chk); };
   $('#npIn').onkeydown = function (e) { if (e.key === 'Enter') $('#npOk').click(); if (e.key === 'Escape') closeNPick(); };
   if ($('#npAuto')) $('#npAuto').onclick = function () { var cf = NP.cfg; closeNPick(); cf.onSave(''); };
   $$('#npBody [data-nd]').forEach(function (b) { b.onclick = function () { c.onDay(+b.getAttribute('data-nd')); }; });
@@ -2096,6 +2098,21 @@ function ptsEdit(td) {
     value: row.val[f], isOv: !!row.isOv[f], auto: row.auto[f] == null ? '' : row.auto[f],
     onSave: function (v) { savePtsVal(ym, id, f, v); }
   };
+  var MF = { 'กลุ่มที่': 'pg', 'รหัสกลุ่ม': 'pc', 'สิทธิ_บาท': 'pm' };
+  if (MF[f]) {
+    cfg.check = { label: 'ใช้ค่านี้ทุกเดือน (บันทึกในรายชื่อเจ้าหน้าที่)', on: !row.isOv[f] };
+    cfg.autoText = row.auto[f] === '' || row.auto[f] == null ? '(ยังไม่ได้กรอก)' : row.auto[f];
+    cfg.noAuto = !row.isOv[f];
+    cfg.label = def.t + (row.auto[f] === '' || row.auto[f] == null ? ' (ยังไม่ได้กรอกในรายชื่อหลัก)' : ' · รายชื่อหลัก = ' + row.auto[f]);
+    cfg.hint = 'เลือก "ใช้ค่านี้ทุกเดือน" = บันทึกในรายชื่อหลัก เดือนต่อไปขึ้นให้เอง · ไม่เลือก = ใช้เฉพาะเดือนนี้';
+    cfg.onSave = function (v, all) {
+      if (all) {
+        var p2 = {}; p2[MF[f]] = v;
+        saveStaffField(id, p2);
+        if (row.isOv[f]) savePtsVal(ym, id, f, '');
+      } else savePtsVal(ym, id, f, v);
+    };
+  }
   if (def.code) {
     cfg.code = def.code;
     cfg.hint = 'ค่าจากตารางเวรนับรหัส ' + def.codes.join(' / ') + ' ในแถวงานหลัก · ถ้ากรอกตัวเลขเอง ระบบจะใช้ตัวเลขนั้นแทน';
@@ -2119,6 +2136,26 @@ function ptsEdit(td) {
   openNPick(td, cfg);
 }
 function ensureMonthStore(ym, g) { shMonthW(ym, g); }
+/** แก้ข้อมูลในรายชื่อหลัก (ใช้ทุกเดือน) */
+function saveStaffField(id, patch) {
+  var s = S.SM[id]; if (!s) return;
+  Object.keys(patch).forEach(function (k) { s[k] = patch[k]; });
+  renderPage(true);
+  setStatus('save');
+  run('saveStaff', [Object.assign({}, s)], null).then(function (res) {
+    S.staff = res.staff; rebuildStaffMap(); renderPage(true); setStatus('saved', 'บันทึกรายชื่อแล้ว');
+  }).catch(function (e) { setStatus('err'); toast('บันทึกไม่สำเร็จ: ' + msg(e), 'err'); });
+}
+function ptsTextEdit(td, id, kind) {
+  var s = S.SM[id] || {};
+  var isPre = kind === 'pre';
+  openNPick(td, {
+    ym: S.ym, title: '<b>' + esc(cleanName(s.name || id)) + '</b> · ' + (isPre ? 'คำนำหน้า' : 'ตำแหน่ง (พตส)'), label: isPre ? 'คำนำหน้าชื่อ' : 'ตำแหน่งเต็ม', type: 'text',
+    value: isPre ? (s.pre || '') : (s.posFull || s.pos || ''), ph: isPre ? 'เช่น น.ส.' : 'เช่น พยาบาลวิชาชีพชำนาญการ',
+    hint: 'บันทึกในรายชื่อเจ้าหน้าที่ ใช้ทุกเดือน',
+    onSave: function (v) { saveStaffField(id, isPre ? { pre: v } : { posFull: v }); }
+  });
+}
 function savePtsVal(ym, id, f, v) {
   var Y = Yd(ym), m = Y.ptsI[ym] || (Y.ptsI[ym] = {}), o = m[id] || (m[id] = {});
   if (v === '') delete o[f]; else o[f] = v;
@@ -2180,7 +2217,7 @@ var P = {};
 P['roster:' + G_N] = { g: G_N, tb: function () { return rosterTb(G_N); }, bind: bindRosterTb, render: rosterRender, pdf: rPdf, zmax: 1.2, roster: true };
 P['roster:' + G_A] = { g: G_A, tb: function () { return rosterTb(G_A); }, bind: bindRosterTb, render: rosterRender, pdf: rPdf, zmax: 1.2, roster: true };
 P.main = docPage('main', 'เวรหลัก', 'A4 แนวนอน ขอบแคบ · แถวที่ 2 คือ OT จากไฟล์เบิกโอที', buildMain, 'landscape', { ot: true });
-P.pts = docPage('pts', 'พตส', 'แตะช่องตัวเลขเพื่อแก้ (ลากิจ ติดประชุมทีหลัง)', buildPts, 'landscape', { edit: true,
+P.pts = docPage('pts', 'พตส', 'แตะช่องไหนก็ได้ กล่องเล็กจะเด้งขึ้นให้พิมพ์ แล้วกดบันทึก', buildPts, 'landscape', { edit: true,
   legend: function () { return '<span class="lg"><span class="mark-ov"></span>&nbsp;ตัวเลขสีน้ำเงิน = กรอกเอง</span><span class="lg" style="color:#6b7386">ช่องอื่นคำนวณจากตารางเวร (T ราชการ · V พักร้อน · S ป่วย · P/PB กิจ · L คลอด) และวันหยุด</span>'; }
 });
 P.sign = docPage('sign', 'เซนต์ชื่อ', 'A4 แนวนอน ขอบแคบ', buildSign, 'landscape', { ot: true });
@@ -2349,8 +2386,8 @@ function buildHome() {
     '<button class="hchip" data-page="main">' + svg('cal') + 'เวรหลัก</button><button class="hchip" data-page="pts">' + svg('coins') + 'พตส</button>' +
     (b.db && b.db.url ? '<a class="hchip" href="' + escA(b.db.url) + '" target="_blank" rel="noopener">' + svg('sheet') + 'ฐานข้อมูล</a>' : '') + '</div></div>';
   if (b.error) html += '<div class="errcard"><b>เปิดฐานข้อมูลไม่ได้</b><br>' + esc(b.error) + '</div>';
-  if (!S.staff.length && !b.error) {
-    html += '<div class="startcard"><div style="flex:1 1 280px"><b>เริ่มต้นใช้งาน</b><div class="hint" style="font-size:14px">ระบบสร้างชีตในไฟล์ "' + esc((b.db || {}).title || 'ฐานข้อมูล') +
+  if ((!S.staff.length || !S.hol.length) && !b.error) {
+    html += '<div class="startcard"><div style="flex:1 1 280px"><b>' + (S.staff.length ? 'ยังไม่ได้นำเข้าข้อมูลจากไฟล์เดิม' : 'เริ่มต้นใช้งาน') + '</b><div class="hint" style="font-size:14px">ระบบสร้างชีตในไฟล์ "' + esc((b.db || {}).title || 'ฐานข้อมูล') +
       '" ให้แล้ว กดนำเข้ารายชื่อ ตารางเวรมกราคม 2570 วันหยุด และ พตส จากไฟล์ "OTมกราคม 2570" ได้ในครั้งเดียว</div></div>' +
       '<button class="btn gold" id="hImport">' + svg('imp') + 'นำเข้าข้อมูลจากไฟล์เดิม</button><button class="btn" data-page="staff">เพิ่มรายชื่อเอง</button></div>';
   }
@@ -2622,11 +2659,14 @@ function bind() {
     var td = e.target.closest('td');
     if (!td) return;
     if (td.hasAttribute('data-pts')) ptsEdit(td);
+    else if (td.hasAttribute('data-pnm')) ptsTextEdit(td, td.getAttribute('data-pnm'), 'pre');
+    else if (td.hasAttribute('data-ppos')) ptsTextEdit(td, td.getAttribute('data-ppos'), 'pos');
     else if (td.hasAttribute('data-cov')) coverEdit(td);
     else if (td.hasAttribute('data-goro')) openPage('roster:' + td.getAttribute('data-goro'));
     else if (S.page === 'hol') { /* ปุ่มลบในหน้าวันหยุด */ }
   });
   $('#paper').addEventListener('click', function (e) {
+    if (e.target.closest('[data-import]')) { doImport(); return; }
     var b = e.target.closest('[data-hdel]');
     if (b && S.page === 'hol') delHol(b.getAttribute('data-hdel'));
   });
@@ -2635,7 +2675,7 @@ function bind() {
   $('#npX').onclick = closeNPick;
   document.addEventListener('mousedown', function (e) {
     if (!$('#npick').classList.contains('show')) return;
-    if (e.target.closest('#npick') || e.target.closest('#paper td[data-pts],#paper td[data-cov]')) return;
+    if (e.target.closest('#npick') || e.target.closest('#paper td[data-pts],#paper td[data-cov],#paper td[data-pnm],#paper td[data-ppos]')) return;
     closeNPick();
   });
   $('#btnMonth').onclick = function (e) { e.stopPropagation(); togglePop(); };
